@@ -59,10 +59,15 @@ const SweepScene: React.FC = () => {
     extrapolateRight: "clamp",
     easing: settle,
   });
-  const btnDip = interpolate(frame, [SWEEP - 8, SWEEP - 5, SWEEP + 1], [1, 0.93, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const btnDip = interpolate(
+    frame,
+    [SWEEP - 8, SWEEP - 5, SWEEP + 1],
+    [1, 0.93, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    },
+  );
   const sceneOut = interpolate(frame, [256, 272], [1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -73,11 +78,19 @@ const SweepScene: React.FC = () => {
     <AbsoluteFill style={{ opacity: sceneOut, fontFamily: FONT }}>
       {/* Scattered decks flying into stacks */}
       {CHAOS.map((c, i) => {
-        const p = interpolate(frame, [SWEEP + c.pos * 5 + c.stack * 3, SWEEP + 34 + c.pos * 5 + c.stack * 3], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: Easing.bezier(0.35, 0, 0.25, 1),
-        });
+        const p = interpolate(
+          frame,
+          [
+            SWEEP + c.pos * 5 + c.stack * 3,
+            SWEEP + 34 + c.pos * 5 + c.stack * 3,
+          ],
+          [0, 1],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.bezier(0.35, 0, 0.25, 1),
+          },
+        );
         const thumbIn = interpolate(frame, [2 + i * 2, 16 + i * 2], [0, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
@@ -88,7 +101,11 @@ const SweepScene: React.FC = () => {
         const ty = STACK_Y - c.pos * 10;
         const x = interpolate(p, [0, 1], [c.x, tx]);
         const y = interpolate(p, [0, 1], [c.y, ty]);
-        const rot = interpolate(p, [0, 1], [c.rot, (c.pos % 2 === 0 ? 1 : -1) * 1.5]);
+        const rot = interpolate(
+          p,
+          [0, 1],
+          [c.rot, (c.pos % 2 === 0 ? 1 : -1) * 1.5],
+        );
         return (
           <div
             key={i}
@@ -110,11 +127,16 @@ const SweepScene: React.FC = () => {
 
       {/* Folder labels appear under the stacks */}
       {STACKS.map((s, i) => {
-        const labelIn = interpolate(frame, [SWEEP + 44 + i * 6, SWEEP + 56 + i * 6], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: overshoot,
-        });
+        const labelIn = interpolate(
+          frame,
+          [SWEEP + 44 + i * 6, SWEEP + 56 + i * 6],
+          [0, 1],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: overshoot,
+          },
+        );
         return (
           <div
             key={s.label}
@@ -153,7 +175,9 @@ const SweepScene: React.FC = () => {
                 />
               </svg>
               {s.label}
-              <span style={{ color: MUTED, fontWeight: 500, fontSize: 20 }}>4</span>
+              <span style={{ color: MUTED, fontWeight: 500, fontSize: 20 }}>
+                4
+              </span>
             </div>
           </div>
         );

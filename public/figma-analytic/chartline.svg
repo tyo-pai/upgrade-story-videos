@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 68.1443 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="ChartLine" filter="url(#filter0_d_0_7)">
+<path id="Vector" d="M61 52C61 52.7956 60.6839 53.5587 60.1213 54.1213C59.5587 54.6839 58.7956 55 58 55H10C9.20435 55 8.44129 54.6839 7.87868 54.1213C7.31607 53.5587 7 52.7956 7 52V12C7 11.2044 7.31607 10.4413 7.87868 9.87868C8.44129 9.31607 9.20435 9 10 9C10.7956 9 11.5587 9.31607 12.1213 9.87868C12.6839 10.4413 13 11.2044 13 12V33.3875L24.025 23.75C24.5426 23.2972 25.2 23.0359 25.8873 23.0099C26.5745 22.984 27.2498 23.195 27.8 23.6075L41.855 34.1475L56.025 21.75C56.3153 21.4603 56.6619 21.2331 57.0434 21.0826C57.425 20.9321 57.8333 20.8614 58.2432 20.875C58.6531 20.8885 59.0559 20.9859 59.4267 21.1612C59.7975 21.3365 60.1284 21.586 60.3989 21.8943C60.6695 22.2025 60.874 22.5629 60.9998 22.9533C61.1255 23.3437 61.1699 23.7557 61.1302 24.1639C61.0905 24.5721 60.9675 24.9679 60.7688 25.3267C60.5701 25.6855 60.2999 25.9997 59.975 26.25L43.975 40.25C43.4574 40.7028 42.8 40.9641 42.1127 40.9901C41.4255 41.016 40.7502 40.805 40.2 40.3925L26.145 29.86L13 41.3625V49H58C58.7956 49 59.5587 49.3161 60.1213 49.8787C60.6839 50.4413 61 51.2044 61 52Z" fill="url(#paint0_radial_0_7)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_7" x="-5" y="-5" width="78" height="78" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="3.5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_7"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_7" result="shape"/>
+</filter>
+<radialGradient id="paint0_radial_0_7" cx="0" cy="0" r="1" gradientTransform="matrix(35.912 61.6818 -29.7488 62.0168 23.022 -2.50001)" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C2D8FF" style="stop-color:#C2D8FF;stop-color:color(display-p3 0.7608 0.8471 1.0000);stop-opacity:1;"/>
+<stop offset="0.317308" stop-color="#5291FF" style="stop-color:#5291FF;stop-color:color(display-p3 0.3216 0.5686 1.0000);stop-opacity:1;"/>
+<stop offset="0.767764" stop-color="#0055ED" style="stop-color:#0055ED;stop-color:color(display-p3 0.0000 0.3333 0.9294);stop-opacity:1;"/>
+<stop offset="1" stop-color="#00225C" style="stop-color:#00225C;stop-color:color(display-p3 0.0000 0.1333 0.3608);stop-opacity:1;"/>
+</radialGradient>
+</defs>
+</svg>
