@@ -17,11 +17,11 @@ const { fontFamily: INTER } = loadFont("normal", {
 });
 
 // Analytics — Figma spec build (Product Illustrations / Analytic section).
-// Storyboard: icon pops → users burst out and slowly circle it → users
-// align into the top selector while the icon flips into the watch-time
-// card → yellow gets the dashed selection → cursor hovers the bars →
-// dock-zoom hover to pink → click swaps every value → close, loop.
-// All geometry in the original 456×456 frame space, scaled to 1080.
+// Icon pops → users burst out from BEHIND it and slowly circle → users
+// align into the selector while the icon flips into the watch-time card →
+// dashed selection → cursor rides the bar tops → dock-zoom to pink →
+// click swaps every value → card flips back into the icon, users dive
+// back behind it, icon pops away. Loops.
 
 const F = 456;
 const SCALE = 1080 / F;
@@ -32,7 +32,6 @@ const asset = (name: string) => staticFile(`figma-analytic/${name}`);
 const TEXT_TERTIARY = "#a3a3a3";
 const TEXT_PRIMARY = "#171717";
 const BG_INVERTED = "#0b0f14";
-const YELLOW_300 = "#fde047";
 const BAR_COLOR = "rgba(0,0,0,0.2)";
 const GLASS = "rgba(255,255,255,0.4)";
 const DROP =
@@ -61,6 +60,7 @@ const ICON_C = { x: 228, y: 228 };
 // Selector (frame-4/5): white pill at (164,28) 128×32, avatar centers:
 const SEL_X = [180, 204, 228, 252, 276];
 const SEL_Y = 44;
+const SEL_SCALE = 1.44; // selected avatar: 20% bigger than the spec's 1.2
 
 // Card (frame-4): inner 300×334 at (78,78)
 const CARD = { x: 78, y: 78, w: 300, h: 334 };
@@ -68,7 +68,7 @@ const H1 = [
   18, 40, 42, 45, 46, 52, 69, 81, 94, 106, 119, 127, 127, 127, 130, 130, 133,
   130, 124, 113, 97, 86, 69, 60, 50, 50, 47, 45, 28, 24,
 ];
-// Pink's profile: attention peaks early (slide 7), tapers with a small rebound.
+// Pink's profile: attention peaks early, tapers with a small rebound.
 const H2 = [
   22, 38, 60, 85, 105, 124, 133, 127, 112, 95, 80, 66, 55, 47, 42, 50, 58, 52,
   44, 38, 50, 62, 55, 44, 36, 30, 26, 22, 18, 14,
@@ -76,9 +76,12 @@ const H2 = [
 const BAR_STEP = 9.1724;
 const barLeft = (i: number) => 16 + i * BAR_STEP; // card-local
 const BASELINE = 246; // card-local bottom of bars
+const TIP_H = 47;
 const secOf = (h: number) => Math.round((h * 62) / 69);
 const fmtSec = (s: number) =>
   s >= 60 ? `${Math.floor(s / 60)}min ${s % 60}sec` : `${s}sec`;
+const fmtWatch = (secs: number) =>
+  `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, "0")}s`;
 
 // ————— timeline —————
 const ICON_POP = 12;
@@ -92,12 +95,12 @@ const HOVER_REST = 214; // settles on bar 7
 const FLY = 228; // cursor to selector
 const CLICK = 254;
 const SWAP = 262;
-const CLOSE = 316;
+const CLOSE = 312; // card flips back into the icon
 export const FIGMA_DUR = 360;
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-// Vertical roll for a swapping value
+// Value swap: small slide + opacity crossfade — nothing gets clipped.
 const Roll: React.FC<{
   frame: number;
   at: number;
@@ -116,18 +119,33 @@ const Roll: React.FC<{
     whiteSpace: "nowrap",
   };
   return (
-    <div style={{ position: "relative", height, overflow: "hidden", ...style }}>
-      <div style={{ ...line, translate: `0px ${-p * height}px` }}>{from}</div>
-      <div style={{ ...line, translate: `0px ${(1 - p) * height}px` }}>{to}</div>
+    <div style={{ position: "relative", height, ...style }}>
+      <div
+        style={{
+          ...line,
+          opacity: Math.max(0, 1 - p * 2.2),
+          translate: `0px ${-p * 10}px`,
+        }}
+      >
+        {from}
+      </div>
+      <div
+        style={{
+          ...line,
+          opacity: Math.max(0, (p - 0.45) / 0.55),
+          translate: `0px ${(1 - p) * 10}px`,
+        }}
+      >
+        {to}
+      </div>
     </div>
   );
 };
 
-// The memoji avatar: glass wrapper (orbit) fading out as it shrinks into the selector
 const Avatar: React.FC<{
   person: (typeof PEOPLE)[number];
-  size: number; // colored circle size
-  glass: number; // 0..1 glass wrapper visibility
+  size: number;
+  glass: number;
   rot?: number;
 }> = ({ person, size, glass, rot = 0 }) => {
   const pad = 4 * glass;
@@ -169,30 +187,32 @@ const Avatar: React.FC<{
   );
 };
 
-const DashRing: React.FC<{ cx: number; cy: number; draw: number; spin: number }> = ({
-  cx,
-  cy,
-  draw,
-  spin,
-}) => (
+// Dashed selection ring — colored like its user.
+const DashRing: React.FC<{
+  cx: number;
+  cy: number;
+  draw: number;
+  spin: number;
+  color: string;
+}> = ({ cx, cy, draw, spin, color }) => (
   <svg
-    width={44}
-    height={44}
-    viewBox="0 0 44 44"
+    width={52}
+    height={52}
+    viewBox="0 0 52 52"
     style={{
       position: "absolute",
-      left: cx - 22,
-      top: cy - 22,
+      left: cx - 26,
+      top: cy - 26,
       rotate: `${spin}deg`,
       opacity: draw > 0 ? 1 : 0,
     }}
   >
     <circle
-      cx={22}
-      cy={22}
-      r={20}
+      cx={26}
+      cy={26}
+      r={23}
       fill="none"
-      stroke={YELLOW_300}
+      stroke={color}
       strokeWidth={2}
       strokeDasharray="5 4"
       pathLength={100}
@@ -202,14 +222,30 @@ const DashRing: React.FC<{ cx: number; cy: number; draw: number; spin: number }>
   </svg>
 );
 
+// Continuous height along the histogram (for smooth tooltip/cursor Y)
+const hAt = (x: number, arr: number[]) => {
+  const i0 = Math.max(0, Math.min(29, Math.floor(x)));
+  const i1 = Math.min(29, i0 + 1);
+  const f = x - i0;
+  return arr[i0] * (1 - f) + arr[i1] * f;
+};
+
 const Scene: React.FC = () => {
   const frame = useCurrentFrame();
 
-  const closeP = interpolate(frame, [CLOSE, CLOSE + 24], [0, 1], {
+  // — closing: card flips back to icon, users dive behind it, icon pops out —
+  const closeA = interpolate(frame, [CLOSE, CLOSE + 16], [0, 1], {
     ...clamp,
-    easing: Easing.in(Easing.quad),
+    easing: Easing.inOut(Easing.quad),
   });
-  const ui = 1 - closeP;
+  const closeB = interpolate(frame, [CLOSE + 16, CLOSE + 26], [0, 1], {
+    ...clamp,
+    easing: settle,
+  });
+  const iconOut = interpolate(frame, [CLOSE + 30, CLOSE + 42], [1, 0], {
+    ...clamp,
+    easing: Easing.in(Easing.back(1.6)),
+  });
 
   // — icon pop, flip-morph into card —
   const iconPop = interpolate(frame, [ICON_POP, ICON_POP + 16], [0, 1], {
@@ -224,13 +260,19 @@ const Scene: React.FC = () => {
     ...clamp,
     easing: settle,
   });
-  const showCard = frame >= MORPH + 18;
-  const boxW = interpolate(morphA + morphB, [0, 2], [104, CARD.w + 8]);
-  const boxH = interpolate(morphA + morphB, [0, 2], [104, CARD.h + 8]);
-  const boxCy = interpolate(morphA + morphB, [0, 2], [ICON_C.y, 245]);
-  const rotY = showCard ? -90 + morphB * 90 : morphA * 90;
+  const showCard = frame >= MORPH + 18 && frame < CLOSE + 16;
+  const openT = ((morphA + morphB) / 2) * (1 - closeA);
+  const boxW = interpolate(openT, [0, 1], [104, CARD.w + 8]);
+  const boxH = interpolate(openT, [0, 1], [104, CARD.h + 8]);
+  const boxCy = interpolate(openT, [0, 1], [ICON_C.y, 245]);
+  const rotY =
+    frame < MORPH + 18
+      ? morphA * 90
+      : showCard
+        ? -90 + morphB * 90 + closeA * 90
+        : -90 + closeB * 90;
 
-  // — users: burst → orbit spin → selector —
+  // — users: burst → orbit spin → selector → absorbed on close —
   const spin = interpolate(
     Math.min(frame, MORPH + 6),
     [ORBIT_SPIN_START, MORPH + 6],
@@ -241,6 +283,11 @@ const Scene: React.FC = () => {
     interpolate(frame, [MORPH + i * 2, MORPH + 22 + i * 2], [0, 1], {
       ...clamp,
       easing: settle,
+    });
+  const absorb = (i: number) =>
+    interpolate(frame, [CLOSE + 2 + i * 2, CLOSE + 18 + i * 2], [0, 1], {
+      ...clamp,
+      easing: Easing.in(Easing.quad),
     });
 
   // — selection state —
@@ -262,6 +309,7 @@ const Scene: React.FC = () => {
     easing: settle,
   });
   const ringSpin = frame * 0.5;
+  const ringsOut = 1 - interpolate(frame, [CLOSE, CLOSE + 8], [0, 1], clamp);
 
   // — card content —
   const contentIn = interpolate(frame, [MORPH + 34, MORPH + 44], [0, 1], clamp);
@@ -269,6 +317,12 @@ const Scene: React.FC = () => {
     interpolate(frame, [MORPH + 36, MORPH + 60], [0, 1529], {
       ...clamp,
       easing: Easing.out(Easing.cubic),
+    }),
+  );
+  const completion = Math.round(
+    interpolate(frame, [MORPH + 38, MORPH + 60, SWAP + 8, SWAP + 24], [0, 100, 100, 92], {
+      ...clamp,
+      easing: Easing.inOut(Easing.quad),
     }),
   );
   const barIn = (i: number) =>
@@ -281,7 +335,7 @@ const Scene: React.FC = () => {
   const barH = (i: number) =>
     interpolate(swapP(i * 0.4), [0, 1], [H1[i], H2[i]]) * barIn(i);
 
-  // — cursor over bars —
+  // — cursor over bars: x AND y ride the bar tops —
   const hoverFloat = interpolate(
     frame,
     [HOVER_IN + 4, 200, HOVER_REST],
@@ -292,14 +346,21 @@ const Scene: React.FC = () => {
   const hovering = frame >= HOVER_IN + 4 && frame < FLY;
   const cursorIn = interpolate(frame, [HOVER_IN, HOVER_IN + 8], [0, 1], clamp);
 
-  // cursor absolute position (456 space)
-  const restX = CARD.x + barLeft(6) + 8;
-  const restY = 279;
+  const contH = hovering ? hAt(hoverFloat, H1) : barH(6); // current bar height under cursor
+  const tipIdx = hovering ? hoverIdx : 6;
+  const tipTop = Math.max(80, BASELINE - contH - TIP_H - 3); // sits on the bar top
+  const tipX = Math.min(Math.max(barLeft(hovering ? hoverFloat : 6) - 53.5, 4), 300 - 113);
+  const highlightIdx = tipIdx;
+  const tipVisible = frame >= HOVER_IN + 10 ? 1 : 0;
+
+  // cursor absolute position (456 space); tip tracks the hovered bar's top
+  const barTipY = CARD.y + BASELINE - contH + 12;
+  const restX = CARD.x + barLeft(6) + 6;
   let cursorX: number;
   let cursorY: number;
   if (frame < FLY) {
-    cursorX = CARD.x + barLeft(hoverFloat) + 8;
-    cursorY = restY + (hovering ? Math.sin(frame * 0.55) * 2.5 : 0);
+    cursorX = CARD.x + barLeft(hoverFloat) + 6;
+    cursorY = barTipY + (hovering ? Math.sin(frame * 0.55) * 2.5 : 0);
   } else {
     const rise = interpolate(frame, [FLY, FLY + 12], [0, 1], {
       ...clamp,
@@ -314,10 +375,17 @@ const Scene: React.FC = () => {
       easing: settle,
     });
     cursorX = interpolate(rise + across, [0, 1, 2], [restX, SEL_X[1] + 4, SEL_X[4] + 6]);
-    cursorY = interpolate(rise, [0, 1], [restY, SEL_Y + 16]);
+    cursorY = interpolate(rise, [0, 1], [barTipY, SEL_Y + 16]);
     cursorX += drift * 36;
     cursorY += drift * 30;
   }
+  // exit on close: glide off to the top-right
+  const cursorExit = interpolate(frame, [CLOSE - 4, CLOSE + 12], [0, 1], {
+    ...clamp,
+    easing: Easing.in(Easing.quad),
+  });
+  cursorX += cursorExit * 180;
+  cursorY -= cursorExit * 120;
   const clickDip = interpolate(frame, [CLICK - 2, CLICK + 1, CLICK + 6], [1, 0.85, 1], clamp);
 
   // dock-zoom bump while the cursor crosses the selector
@@ -330,15 +398,15 @@ const Scene: React.FC = () => {
     return Math.exp(-(d * d) / (2 * 20 * 20)) * 0.45 * nearY;
   };
 
-  // tooltip
-  const tipVisible = frame >= HOVER_IN + 10 ? 1 : 0;
-  const tipIdx = hovering ? hoverIdx : 6;
-  const tipX = Math.min(Math.max(barLeft(hovering ? hoverFloat : 6) - 53.5, 4), 300 - 113);
-  const highlightIdx = tipIdx;
+  const selPillIn = interpolate(frame, [MORPH + 10, MORPH + 22], [0, 1], clamp);
+  const selPillOut = interpolate(frame, [CLOSE + 2, CLOSE + 14], [0, 1], {
+    ...clamp,
+    easing: Easing.in(Easing.quad),
+  });
 
   return (
     <AbsoluteFill style={{ background: "#ffffff", fontFamily: INTER }}>
-      {/* Background: blurred image + white glow ellipse (always on = loop point) */}
+      {/* Background: blurred image + white glow ellipse (constant = loop point) */}
       <div
         style={{
           position: "absolute",
@@ -384,7 +452,113 @@ const Scene: React.FC = () => {
         />
       </div>
 
-      {/* Icon ⇄ card flip-morph */}
+      {/* Users: burst from BEHIND the icon → orbit → selector → absorbed */}
+      {PEOPLE.map((p, i) => {
+        const burst = interpolate(frame, [BURST + i * 3, BURST + 20 + i * 3], [0, 1], {
+          ...clamp,
+          easing: overshoot,
+        });
+        const m = toSelector(i);
+        const a = absorb(i);
+
+        const rad = (spin * Math.PI) / 180;
+        const dx = ORBIT[i].x - ICON_C.x;
+        const dy = ORBIT[i].y - ICON_C.y;
+        const ox = ICON_C.x + dx * Math.cos(rad) - dy * Math.sin(rad);
+        const oy = ICON_C.y + dx * Math.sin(rad) + dy * Math.cos(rad);
+        const bob = Math.sin(frame * 0.09 + i * 1.7) * 2.5 * (1 - m);
+
+        const bx = interpolate(burst, [0, 1], [ICON_C.x, ox]);
+        const by = interpolate(burst, [0, 1], [ICON_C.y, oy]);
+        let x = interpolate(m, [0, 1], [bx, SEL_X[i]]);
+        let y = interpolate(m, [0, 1], [by + bob, SEL_Y]);
+        // dive back behind the icon on close
+        x = interpolate(a, [0, 1], [x, ICON_C.x]);
+        y = interpolate(a, [0, 1], [y, ICON_C.y]);
+
+        const isYellowSel = i === 1 && yellowSel > 0 && yellowOff < 0.5;
+        const isPinkSel = i === 4 && pinkSel > 0;
+        const selScale =
+          i === 1
+            ? 1 + (SEL_SCALE - 1) * yellowSel * (1 - yellowOff)
+            : i === 4
+              ? 1 + (SEL_SCALE - 1) * pinkSel
+              : 1;
+        const size =
+          interpolate(m, [0, 1], [72, 28]) *
+          (1 + dockBump(i)) *
+          selScale *
+          (1 - a * 0.55);
+        const glass = 1 - m;
+        const rot = ORBIT[i].rot * (1 - m) + Math.sin(frame * 0.07 + i * 2.3) * 2 * (1 - m);
+
+        return (
+          <div
+            key={p.img}
+            style={{
+              position: "absolute",
+              left: x,
+              top: y,
+              translate: "-50% -50%",
+              opacity: burst * (1 - a),
+              scale: String(Math.max(0.001, burst)),
+              zIndex: isYellowSel || isPinkSel ? 13 : 10,
+            }}
+          >
+            <Avatar person={p} size={size} glass={glass} rot={rot} />
+          </div>
+        );
+      })}
+
+      {/* Selector pill (behind the avatars) */}
+      <div
+        style={{
+          position: "absolute",
+          left: 160,
+          top: 24,
+          width: 136,
+          height: 40,
+          borderRadius: 48,
+          background: GLASS,
+          backdropFilter: "blur(1.87px)",
+          boxShadow: DROP,
+          padding: 4,
+          zIndex: 9,
+          opacity: selPillIn * (1 - selPillOut),
+          scale: String(1 - selPillOut * 0.2),
+          translate: `0px ${selPillOut * 24}px`,
+        }}
+      >
+        <div
+          style={{
+            width: 128,
+            height: 32,
+            borderRadius: 9999,
+            background: "#ffffff",
+            boxShadow: CARD_DROP,
+          }}
+        />
+      </div>
+
+      {/* Dashed selection rings — colored per user */}
+      <div style={{ opacity: ringsOut, zIndex: 14, position: "absolute", inset: 0 }}>
+        <DashRing
+          cx={SEL_X[1]}
+          cy={SEL_Y}
+          draw={ringDrawY * (1 - yellowOff)}
+          spin={ringSpin}
+          color={PEOPLE[1].color}
+        />
+        <DashRing
+          cx={SEL_X[4]}
+          cy={SEL_Y}
+          draw={ringDrawP}
+          spin={ringSpin}
+          color={PEOPLE[4].color}
+        />
+      </div>
+
+      {/* Icon ⇄ card flip-morph — ABOVE the users so they emerge from behind */}
       <div
         style={{
           position: "absolute",
@@ -392,8 +566,9 @@ const Scene: React.FC = () => {
           top: boxCy - boxH / 2,
           width: boxW,
           height: boxH,
-          opacity: iconPop * ui,
-          scale: String(0.5 + iconPop * 0.5),
+          zIndex: 15,
+          opacity: iconPop,
+          scale: String((0.5 + iconPop * 0.5) * iconOut),
           transform: `perspective(900px) rotateY(${rotY}deg)`,
           borderRadius: 8,
           background: GLASS,
@@ -415,7 +590,10 @@ const Scene: React.FC = () => {
               justifyContent: "center",
             }}
           >
-            <Img src={asset("chartline.svg")} style={{ width: 64, height: 64 }} />
+            <Img
+              src={asset("chartline.svg")}
+              style={{ width: 64 * (boxW / 104), height: 64 * (boxW / 104), maxWidth: 64, maxHeight: 64 }}
+            />
           </div>
         ) : (
           <div
@@ -430,7 +608,6 @@ const Scene: React.FC = () => {
             }}
           >
             <div style={{ opacity: contentIn }}>
-              {/* Title */}
               <div
                 style={{
                   position: "absolute",
@@ -461,7 +638,6 @@ const Scene: React.FC = () => {
                   letterSpacing: -0.24,
                   lineHeight: 1.3,
                   color: TEXT_PRIMARY,
-                  whiteSpace: "nowrap",
                   width: 200,
                 }}
               />
@@ -485,12 +661,12 @@ const Scene: React.FC = () => {
                 );
               })}
 
-              {/* Tooltip */}
+              {/* Tooltip — rides the top of the hovered bar */}
               <div
                 style={{
                   position: "absolute",
                   left: tipX,
-                  top: 127,
+                  top: tipTop,
                   background: BG_INVERTED,
                   borderRadius: 36,
                   padding: "6px 16px",
@@ -526,7 +702,7 @@ const Scene: React.FC = () => {
                     fontWeight: 500,
                     lineHeight: 1.5,
                     color: "#ffffff",
-                    width: 78,
+                    width: 84,
                   }}
                 />
               </div>
@@ -553,20 +729,17 @@ const Scene: React.FC = () => {
                 >
                   Completion
                 </div>
-                <Roll
-                  frame={frame}
-                  at={SWAP + 8}
-                  from="100%"
-                  to="92%"
-                  height={24}
+                <div
                   style={{
                     fontSize: 16,
                     fontWeight: 500,
                     lineHeight: 1.5,
                     color: TEXT_PRIMARY,
-                    width: 126,
+                    fontVariantNumeric: "tabular-nums",
                   }}
-                />
+                >
+                  {completion}%
+                </div>
               </div>
               <div style={{ position: "absolute", left: 158, top: 274 }}>
                 <div
@@ -599,94 +772,6 @@ const Scene: React.FC = () => {
         )}
       </div>
 
-      {/* Selector pill behind the avatars */}
-      <div
-        style={{
-          position: "absolute",
-          left: 160,
-          top: 24,
-          width: 136,
-          height: 40,
-          borderRadius: 48,
-          background: GLASS,
-          backdropFilter: "blur(1.87px)",
-          boxShadow: DROP,
-          padding: 4,
-          opacity:
-            interpolate(frame, [MORPH + 10, MORPH + 22], [0, 1], clamp) * ui,
-        }}
-      >
-        <div
-          style={{
-            width: 128,
-            height: 32,
-            borderRadius: 9999,
-            background: "#ffffff",
-            boxShadow: CARD_DROP,
-          }}
-        />
-      </div>
-
-      {/* Users: burst from icon → orbit → selector slots */}
-      {PEOPLE.map((p, i) => {
-        const burst = interpolate(frame, [BURST + i * 3, BURST + 20 + i * 3], [0, 1], {
-          ...clamp,
-          easing: overshoot,
-        });
-        const m = toSelector(i);
-
-        // orbit position, slowly circling the icon
-        const rad = (spin * Math.PI) / 180;
-        const dx = ORBIT[i].x - ICON_C.x;
-        const dy = ORBIT[i].y - ICON_C.y;
-        const ox = ICON_C.x + dx * Math.cos(rad) - dy * Math.sin(rad);
-        const oy = ICON_C.y + dx * Math.sin(rad) + dy * Math.cos(rad);
-        const bob = Math.sin(frame * 0.09 + i * 1.7) * 2.5 * (1 - m);
-
-        const bx = interpolate(burst, [0, 1], [ICON_C.x, ox]);
-        const by = interpolate(burst, [0, 1], [ICON_C.y, oy]);
-        const x = interpolate(m, [0, 1], [bx, SEL_X[i]]);
-        const y = interpolate(m, [0, 1], [by + bob, SEL_Y]);
-
-        const selScale =
-          i === 1
-            ? 1 + 0.2 * yellowSel * (1 - yellowOff)
-            : i === 4
-              ? 1 + 0.2 * pinkSel
-              : 1;
-        const size = interpolate(m, [0, 1], [72, 28]) * (1 + dockBump(i)) * selScale;
-        const glass = 1 - m;
-        const rot = ORBIT[i].rot * (1 - m) + Math.sin(frame * 0.07 + i * 2.3) * 2 * (1 - m);
-
-        return (
-          <div
-            key={p.img}
-            style={{
-              position: "absolute",
-              left: x,
-              top: y,
-              translate: "-50% -50%",
-              opacity: burst * ui,
-              scale: String(Math.max(0.001, burst)),
-              zIndex: 10,
-            }}
-          >
-            <Avatar person={p} size={size} glass={glass} rot={rot} />
-          </div>
-        );
-      })}
-
-      {/* Dashed selection rings */}
-      <div style={{ opacity: ui, zIndex: 11, position: "absolute", inset: 0 }}>
-        <DashRing
-          cx={SEL_X[1]}
-          cy={SEL_Y}
-          draw={ringDrawY * (1 - yellowOff)}
-          spin={ringSpin}
-        />
-        <DashRing cx={SEL_X[4]} cy={SEL_Y} draw={ringDrawP} spin={ringSpin} />
-      </div>
-
       {/* Cursor — blue arrow, tip anchored at (cursorX, cursorY) */}
       <svg
         width={30}
@@ -696,7 +781,7 @@ const Scene: React.FC = () => {
           position: "absolute",
           left: cursorX,
           top: cursorY,
-          opacity: cursorIn * ui,
+          opacity: cursorIn * (1 - cursorExit),
           scale: String(clickDip),
           transformOrigin: "4px 2px",
           zIndex: 20,
@@ -714,9 +799,6 @@ const Scene: React.FC = () => {
     </AbsoluteFill>
   );
 };
-
-const fmtWatch = (secs: number) =>
-  `${Math.floor(secs / 60)}m ${String(secs % 60).padStart(2, "0")}s`;
 
 export const AnalyticsFigma: React.FC = () => {
   return (
