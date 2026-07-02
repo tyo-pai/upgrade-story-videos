@@ -6,6 +6,7 @@
 <title>Upgrade Story — Video Explorations</title>
 <style>
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: #fbfbfa;
@@ -20,8 +21,21 @@ h2 {
   font-size: 26px; font-weight: 600; letter-spacing: -0.01em;
   margin: 56px 0 6px; padding-top: 32px; border-top: 1px solid #e9e9e7;
   display: flex; align-items: baseline; gap: 12px;
+  scroll-margin-top: 24px;
 }
 h2 .idx { color: rgba(55,53,47,0.35); font-size: 19px; font-weight: 600; }
+h2 a.anchor { color: inherit; text-decoration: none; display: flex; align-items: baseline; gap: 12px; }
+h2 a.anchor::after {
+  content: '#'; color: #2383e2; font-size: 20px; font-weight: 600;
+  opacity: 0; margin-left: 2px; transition: opacity 0.15s;
+}
+h2 a.anchor:hover::after { opacity: 1; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+nav.toc a {
+  font-size: 14px; font-weight: 500; color: #37352f; text-decoration: none;
+  background: #fff; border: 1px solid #e9e9e7; border-radius: 999px; padding: 6px 16px;
+}
+nav.toc a:hover { border-color: #2383e2; color: #2383e2; }
 .payoff { color: rgba(55,53,47,0.55); font-style: italic; font-size: 16px; margin: 0 0 22px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px; }
 .card {
@@ -46,7 +60,17 @@ a { color: #2383e2; }
   <h1>Upgrade Story — Video Explorations</h1>
   <p class="lede">Motion explorations for the upgrade modal, one section per feature. Built with Remotion — source in this repo.</p>
 
-  <h2><span class="idx">01</span> Export presentations</h2>
+  <nav class="toc">
+    <a href="#export">01 Export</a>
+    <a href="#ai-models">02 AI models</a>
+    <a href="#analytics">03 Analytics</a>
+    <a href="#knowledge">04 Knowledge base</a>
+    <a href="#collab">05 Team</a>
+    <a href="#projects">06 Projects</a>
+    <a href="#brand-kit">07 Brand Kit</a>
+  </nav>
+
+  <h2 id="export"><a class="anchor" href="#export"><span class="idx">01</span> Export presentations</a></h2>
   <p class="payoff">“Your deck, everywhere you need it.”</p>
   <div class="grid">
     <div class="card"><video src="videos/export-presentations.mp4" controls muted loop playsinline preload="metadata"></video>
@@ -59,7 +83,7 @@ a { color: #2383e2; }
       <div class="meta"><div class="name">Square<span class="chip">1080×1080</span></div><div class="desc">The whole story compressed to modal size.</div></div></div>
   </div>
 
-  <h2><span class="idx">02</span> Advanced AI models</h2>
+  <h2 id="ai-models"><a class="anchor" href="#ai-models"><span class="idx">02</span> Advanced AI models</a></h2>
   <p class="payoff">“Same words. Dramatically better decks.”</p>
   <div class="grid">
     <div class="card"><video src="videos/aimodels-split.mp4" controls muted loop playsinline preload="metadata"></video>
@@ -68,7 +92,7 @@ a { color: #2383e2; }
       <div class="meta"><div class="name">Transform</div><div class="desc">Flip the model toggle and a light sweep upgrades the slide in place.</div></div></div>
   </div>
 
-  <h2><span class="idx">03</span> Analytics</h2>
+  <h2 id="analytics"><a class="anchor" href="#analytics"><span class="idx">03</span> Analytics</a></h2>
   <p class="payoff">“Stop guessing. Know who’s interested.”</p>
   <div class="grid">
     <div class="card"><video src="videos/analytics.mp4" controls muted loop playsinline preload="metadata"></video>
@@ -85,7 +109,7 @@ a { color: #2383e2; }
       <div class="meta"><div class="name">Figma spec<span class="chip">1080×1080 · from design</span></div><div class="desc">Built 1:1 from the Product Illustrations Figma: icon flips into the card, memoji selector with dashed selection, dock-zoom hover, live value swap. Loops.</div></div></div>
   </div>
 
-  <h2><span class="idx">04</span> Shared knowledge base</h2>
+  <h2 id="knowledge"><a class="anchor" href="#knowledge"><span class="idx">04</span> Shared knowledge base</a></h2>
   <p class="payoff">“Decks that already know your company.”</p>
   <div class="grid">
     <div class="card"><video src="videos/knowledge-core.mp4" controls muted loop playsinline preload="metadata"></video>
@@ -94,7 +118,7 @@ a { color: #2383e2; }
       <div class="meta"><div class="name">Grounded</div><div class="desc">The trust moment isolated: $4.2M traces back to the exact source file.</div></div></div>
   </div>
 
-  <h2><span class="idx">05</span> Invite team members</h2>
+  <h2 id="collab"><a class="anchor" href="#collab"><span class="idx">05</span> Invite team members</a></h2>
   <p class="payoff">“Everyone in the same deck, at the same time.”</p>
   <div class="grid">
     <div class="card"><video src="videos/collab-liveroom.mp4" controls muted loop playsinline preload="metadata"></video>
@@ -103,7 +127,7 @@ a { color: #2383e2; }
       <div class="meta"><div class="name">Invite</div><div class="desc">Two emails, one click — the deck turns from a document into a room.</div></div></div>
   </div>
 
-  <h2><span class="idx">06</span> Projects</h2>
+  <h2 id="projects"><a class="anchor" href="#projects"><span class="idx">06</span> Projects</a></h2>
   <p class="payoff">“All your work, finally in order.”</p>
   <div class="grid">
     <div class="card"><video src="videos/projects-sweep.mp4" controls muted loop playsinline preload="metadata"></video>
@@ -112,7 +136,7 @@ a { color: #2383e2; }
       <div class="meta"><div class="name">Find</div><div class="desc">Type “pricing” — the right deck rises out of the clutter in seconds.</div></div></div>
   </div>
 
-  <h2><span class="idx">07</span> Brand Kit</h2>
+  <h2 id="brand-kit"><a class="anchor" href="#brand-kit"><span class="idx">07</span> Brand Kit</a></h2>
   <p class="payoff">“Paste your URL. Instantly on-brand.”</p>
   <div class="grid">
     <div class="card"><video src="videos/brandkit-url.mp4" controls muted loop playsinline preload="metadata"></video>
