@@ -91,7 +91,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Analytics-Figma"
         component={AnalyticsFigma}
-        durationInFrames={360}
+        durationInFrames={400}
         fps={30}
         width={1080}
         height={1080}

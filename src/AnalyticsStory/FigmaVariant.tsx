@@ -93,10 +93,10 @@ const BARS_IN = 138;
 const HOVER_IN = 168;
 const HOVER_REST = 214; // settles on bar 7
 const FLY = 228; // cursor to selector
-const CLICK = 254;
-const SWAP = 262;
-const CLOSE = 312; // card flips back into the icon
-export const FIGMA_DUR = 360;
+const CLICK = 284; // slower pass across the dock before committing
+const SWAP = 296;
+const CLOSE = 352; // card flips back into the icon
+export const FIGMA_DUR = 400;
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
@@ -110,7 +110,7 @@ const Roll: React.FC<{
   style: React.CSSProperties;
   center?: boolean;
 }> = ({ frame, at, from, to, height, style, center = false }) => {
-  const p = interpolate(frame, [at, at + 14], [0, 1], { ...clamp, easing: settle });
+  const p = interpolate(frame, [at, at + 20], [0, 1], { ...clamp, easing: settle });
   const line: React.CSSProperties = {
     position: "absolute",
     left: 0,
@@ -320,7 +320,7 @@ const Scene: React.FC = () => {
     }),
   );
   const completion = Math.round(
-    interpolate(frame, [MORPH + 38, MORPH + 60, SWAP + 8, SWAP + 24], [0, 100, 100, 92], {
+    interpolate(frame, [MORPH + 38, MORPH + 60, SWAP + 8, SWAP + 32], [0, 100, 100, 92], {
       ...clamp,
       easing: Easing.inOut(Easing.quad),
     }),
@@ -331,7 +331,7 @@ const Scene: React.FC = () => {
       easing: settle,
     });
   const swapP = (d: number) =>
-    interpolate(frame, [SWAP + d, SWAP + d + 18], [0, 1], { ...clamp, easing: settle });
+    interpolate(frame, [SWAP + d, SWAP + d + 26], [0, 1], { ...clamp, easing: settle });
   const barH = (i: number) =>
     interpolate(swapP(i * 0.4), [0, 1], [H1[i], H2[i]]) * barIn(i);
 
@@ -362,15 +362,15 @@ const Scene: React.FC = () => {
     cursorX = CARD.x + barLeft(hoverFloat) + 6;
     cursorY = barTipY + (hovering ? Math.sin(frame * 0.55) * 2.5 : 0);
   } else {
-    const rise = interpolate(frame, [FLY, FLY + 12], [0, 1], {
+    const rise = interpolate(frame, [FLY, FLY + 18], [0, 1], {
       ...clamp,
-      easing: Easing.in(Easing.quad),
+      easing: Easing.inOut(Easing.quad),
     });
-    const across = interpolate(frame, [FLY + 12, FLY + 24], [0, 1], {
+    const across = interpolate(frame, [FLY + 18, FLY + 52], [0, 1], {
       ...clamp,
-      easing: settle,
+      easing: Easing.inOut(Easing.cubic),
     });
-    const drift = interpolate(frame, [SWAP + 6, SWAP + 22], [0, 1], {
+    const drift = interpolate(frame, [SWAP + 10, SWAP + 30], [0, 1], {
       ...clamp,
       easing: settle,
     });
