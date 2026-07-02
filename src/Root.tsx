@@ -8,6 +8,7 @@ import { AnalyticsStory } from "./AnalyticsStory";
 import { AnalyticsDrilldown } from "./AnalyticsStory/Drilldown";
 import { AnalyticsSession } from "./AnalyticsStory/SessionVariant";
 import { AnalyticsHeatmap } from "./AnalyticsStory/HeatmapVariant";
+import { AnalyticsWatchTime } from "./AnalyticsStory/WatchTimeVariant";
 import { AIModelsSplit } from "./AIModels/SplitScreen";
 import { AIModelsTransform } from "./AIModels/Transform";
 import { KnowledgeCore } from "./Knowledge/CoreVariant";
@@ -76,6 +77,14 @@ export const RemotionRoot: React.FC = () => {
         durationInFrames={300}
         fps={30}
         width={1920}
+        height={1080}
+      />
+      <Composition
+        id="Analytics-WatchTime"
+        component={AnalyticsWatchTime}
+        durationInFrames={360}
+        fps={30}
+        width={1080}
         height={1080}
       />
       <Composition

@@ -109,9 +109,7 @@ const AppScene: React.FC = () => {
           border: `1px solid ${BORDER}`,
           boxShadow: "0 24px 70px rgba(15,15,15,0.12)",
           opacity: windowIn * (1 - appDim * 0.6),
-          scale: String(
-            (0.97 + windowIn * 0.03) * (1 - appDim * 0.04),
-          ),
+          scale: String((0.97 + windowIn * 0.03) * (1 - appDim * 0.04)),
           translate: `0px ${(1 - windowIn) * 24 + appDim * 36}px`,
         }}
       >
@@ -242,10 +240,15 @@ const AppScene: React.FC = () => {
         style={{
           position: "absolute",
           inset: 0,
-          opacity: interpolate(frame, [CLICK_FRAME + 10, CLICK_FRAME + 22], [1, 0], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          opacity: interpolate(
+            frame,
+            [CLICK_FRAME + 10, CLICK_FRAME + 22],
+            [1, 0],
+            {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            },
+          ),
         }}
       >
         <Cursor x={cursorX} y={cursorY} pressed={pressed} />
@@ -342,13 +345,24 @@ const PowerPointScene: React.FC = () => {
             color: MUTED,
           }}
         >
-          {["Home", "Insert", "Design", "Transitions", "Animations", "Review"].map(
-            (t, i) => (
-              <span key={t} style={{ color: i === 0 ? INK : MUTED, fontWeight: i === 0 ? 600 : 400 }}>
-                {t}
-              </span>
-            ),
-          )}
+          {[
+            "Home",
+            "Insert",
+            "Design",
+            "Transitions",
+            "Animations",
+            "Review",
+          ].map((t, i) => (
+            <span
+              key={t}
+              style={{
+                color: i === 0 ? INK : MUTED,
+                fontWeight: i === 0 ? 600 : 400,
+              }}
+            >
+              {t}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -442,7 +456,12 @@ export const ExportStory: React.FC = () => {
       <Sequence from={156} durationInFrames={104}>
         <PowerPointScene />
       </Sequence>
-      <Sequence from={248}>
+      <Sequence
+        from={248}
+        style={{
+          translate: "681.3px 31.4px",
+        }}
+      >
         <PayoffScene />
       </Sequence>
     </AbsoluteFill>
